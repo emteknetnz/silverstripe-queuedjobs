@@ -1,0 +1,8 @@
+---
+Name: queuedjobs-rest-admin
+---
+SilverStripe\Admin\Api\ApiController:
+  resource_handlers:
+    - module: admin
+      name: jobs
+      handler: Symbiote\QueuedJobs\Api\JobHandler
