@@ -50,10 +50,12 @@ class JobHandler implements ResourceHandler
         if (!$path) {
             throw RecordResolver::singleton()->createNotFound();
         }
-        $job = Injector::inst()->create($descriptor->Implementation);
+        $contentType = Injector::inst()->create($descriptor->Implementation)->getResultContentType();
+        $extension = str_contains($contentType, 'json') ? 'json' : 'csv';
+        $filename = 'export-' . $descriptor->ID . '.' . $extension;
         return HTTPResponse::create(file_get_contents($path), 200)
-            ->addHeader('Content-Type', $job->getResultContentType())
-            ->addHeader('Content-Disposition', 'attachment; filename="export-' . $descriptor->ID . '.csv"')
+            ->addHeader('Content-Type', $contentType)
+            ->addHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->addHeader('Cache-Control', 'private');
     }
 
@@ -61,8 +63,15 @@ class JobHandler implements ResourceHandler
     {
         $self = $this->createLink($descriptor->ID);
         $links = ['self' => $self];
-        if ($this->createStatus($descriptor) === 'complete' && $this->findResultPath($descriptor)) {
+        $path = $this->createStatus($descriptor) === 'complete' ? $this->findResultPath($descriptor) : null;
+        if ($path) {
             $links['result'] = $self . '/result';
+            $target = is_a($descriptor->Implementation, ApiWorkJob::class, true)
+                ? (json_decode(file_get_contents($path), true)['target'] ?? null)
+                : null;
+            if (is_string($target)) {
+                $links['target'] = $target;
+            }
         }
         return [
             'id' => (int) $descriptor->ID,

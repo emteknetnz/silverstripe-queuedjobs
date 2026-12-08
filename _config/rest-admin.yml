@@ -6,3 +6,9 @@ SilverStripe\Admin\Api\ApiController:
     - module: admin
       name: jobs
       handler: Symbiote\QueuedJobs\Api\JobHandler
+---
+Name: queuedjobs-rest-admin-queue
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Admin\Api\JobQueue:
+    class: Symbiote\QueuedJobs\Api\QueuedJobQueue
